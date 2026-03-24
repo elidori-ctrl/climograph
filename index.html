@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>קלימוגרפים – 4 ערים</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #0d1b2a, #1b263b, #415a77);
+            min-height: 100vh;
+            color: #e0e0e0;
+            direction: rtl;
+            padding: 28px 18px;
+        }
+
+        .card {
+            background: rgba(255,255,255,.05);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 22px;
+            backdrop-filter: blur(8px);
+            max-width: 960px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .card h2 {
+            font-size: 1.4rem;
+            color: #f4a261;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card h3 {
+            font-size: 1.1rem;
+            color: #a8d8ea;
+            margin: 16px 0 8px;
+        }
+        .card p {
+            line-height: 1.75;
+            color: #ccc;
+            margin-bottom: 9px;
+        }
+
+        .info-box {
+            background: rgba(168,216,234,.1);
+            border-right: 4px solid #a8d8ea;
+            border-radius: 0 10px 10px 0;
+            padding: 14px 18px;
+            margin: 13px 0;
+        }
+
+        /* City selector buttons */
+        .city-sel {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .city-btn {
+            padding: 9px 18px;
+            border-radius: 22px;
+            border: 2px solid rgba(255,255,255,.28);
+            background: rgba(255,255,255,.05);
+            color: #ddd;
+            cursor: pointer;
+            font-size: .88rem;
+            transition: all .3s;
+            font-family: inherit;
+        }
+        .city-btn:hover { border-color: #f4a261; color: #f4a261; }
+        .city-btn.active {
+            background: #f4a261;
+            color: #000;
+            border-color: #f4a261;
+            font-weight: bold;
+        }
+
+        /* Chart container */
+        .chart-wrap {
+            position: relative;
+            height: 290px;
+            margin: 18px 0;
+        }
+
+        /* Description box */
+        #city-desc-box {
+            background: rgba(244,162,97,.15);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 16px;
+            color: #f4a261;
+            font-size: .95rem;
+        }
+
+        /* Stats table */
+        .tbl {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 13px 0;
+            font-size: .9rem;
+        }
+        .tbl th {
+            background: rgba(244,162,97,.2);
+            color: #f4a261;
+            padding: 11px;
+            border: 1px solid rgba(255,255,255,.1);
+        }
+        .tbl td {
+            padding: 9px 11px;
+            border: 1px solid rgba(255,255,255,.1);
+            color: #ccc;
+        }
+        .tbl tr:hover td { background: rgba(255,255,255,.04); }
+
+        /* Explanation boxes */
+        .legend-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 14px 0;
+        }
+        .legend-box {
+            border-radius: 10px;
+            padding: 14px;
+        }
+        .legend-precip {
+            background: rgba(79,172,254,.15);
+            border-right: 4px solid #4facfe;
+        }
+        .legend-temp {
+            background: rgba(230,57,70,.15);
+            border-right: 4px solid #e63946;
+        }
+        .legend-box h3 { margin: 0 0 8px; }
+        .legend-box p  { margin: 0; }
+
+        @media (max-width: 600px) {
+            .legend-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== EXPLANATION CARD ===== -->
+<div class="card">
+    <h2>📊 מה זה קלימוגרף?</h2>
+    <p>קלימוגרף הוא גרף המציג <strong>שני נתונים אקלימיים</strong> יחד, לאורך 12 חודשי השנה:</p>
+    <div class="legend-grid">
+        <div class="legend-box legend-precip">
+            <h3>📊 עמודות כחולות</h3>
+            <p>כמות משקעים (מ"מ) – ציר ימין</p>
+        </div>
+        <div class="legend-box legend-temp">
+            <h3>📈 קו אדום</h3>
+            <p>טמפרטורה ממוצעת (°C) – ציר שמאל</p>
+        </div>
+    </div>
+    <div class="info-box">
+        💡 <strong>טיפ:</strong> ממשרע הטמפרטורה (הבדל בין החודש החם לקר) ניתן להבין מיד את סוג האקלים.
+        משרע קטן = טרופי; גדול = קוטבי או יבשתי.
+    </div>
+</div>
+
+<!-- ===== CLIMATOGRAPH CARD ===== -->
+<div class="card">
+    <h2>🌆 קלימוגרפים של 4 ערים – לחצו על עיר</h2>
+
+    <div class="city-sel">
+        <button class="city-btn active" onclick="showCity('london', this)">לונדון 🇬🇧</button>
+        <button class="city-btn"        onclick="showCity('manaus', this)">מנאוס 🇧🇷</button>
+        <button class="city-btn"        onclick="showCity('gothab', this)">גוטהוב 🇬🇱</button>
+        <button class="city-btn"        onclick="showCity('cairo',  this)">קהיר 🇪🇬</button>
+    </div>
+
+    <div id="city-desc-box"></div>
+
+    <div class="chart-wrap">
+        <canvas id="climChart"></canvas>
+    </div>
+
+    <table class="tbl">
+        <tbody>
+            <tr><th>פרמטר</th><th id="cityCol">לונדון</th></tr>
+            <tr><td>כמות משקעים שנתית</td><td id="s-precip"></td></tr>
+            <tr><td>העונה הגשומה</td>        <td id="s-rainy"></td></tr>
+            <tr><td>טמפרטורת החודש החם</td>  <td id="s-hot"></td></tr>
+            <tr><td>טמפרטורת החודש הקר</td>  <td id="s-cold"></td></tr>
+            <tr><td>משרע טמפרטורה</td>       <td id="s-range"></td></tr>
+            <tr><td>סוג אקלים</td>            <td id="s-type"></td></tr>
+            <tr><td>מספר עונות</td>           <td id="s-seasons"></td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+// ===================== DATA =====================
+const months = ['ינו','פבר','מרץ','אפר','מאי','יוני','יולי','אוג','ספט','אוק','נוב','דצמ'];
+
+const cities = {
+    london: {
+        label: 'לונדון, בריטניה',
+        desc:  '<strong>לונדון, בריטניה</strong> – אקלים ממוזג | 4 עונות ברורות',
+        pr:  [55, 40, 37, 37, 46, 45, 42, 50, 49, 57, 64, 55],
+        tmp: [4,  4,  7,  9,  13, 16, 18, 18, 15, 11, 7,  5],
+        s:   ['~600 מ"מ', 'כל השנה', '18°C (יולי)', '3-4°C (ינואר)', '14°', 'ממוזג', '4 עונות']
+    },
+    manaus: {
+        label: 'מנאוס, ברזיל',
+        desc:  '<strong>מנאוס, ברזיל</strong> – אקלים טרופי | גשמי כל השנה',
+        pr:  [260, 280, 295, 300, 210, 90, 55, 50, 75, 140, 170, 230],
+        tmp: [27,  27,  27,  27,  27,  27, 27, 28, 29, 29,  28,  28],
+        s:   ['~2,000 מ"מ', 'ינואר-אפריל', '29°C', '25°C', '2°', 'טרופי', '1-2 עונות']
+    },
+    gothab: {
+        label: 'גוטהוב, גרנלנד',
+        desc:  '<strong>גוטהוב, גרנלנד</strong> – אקלים קוטבי/תת-קוטבי',
+        pr:  [48, 40, 50, 40, 32, 42, 55, 68, 68, 70, 65, 55],
+        tmp: [-9, -8, -7, -3, 1,  4,  7,  7,  3,  -2, -5, -7],
+        s:   ['~540 מ"מ', 'קיץ (יולי-אוגוסט)', '7°C', '-9°C', '17°', 'קוטבי/תת-קוטבי', '2 עונות']
+    },
+    cairo: {
+        label: 'קהיר, מצרים',
+        desc:  '<strong>קהיר, מצרים</strong> – אקלים מדברי | יבש כל השנה',
+        pr:  [5,  3,  2,  1,  0,  0,  0,  0,  0,  1,  5,  8],
+        tmp: [14, 15, 18, 21, 25, 28, 29, 29, 27, 24, 20, 16],
+        s:   ['~30 מ"מ', 'מעט בחורף בלבד', '29°C', '14°C', '16°', 'מדברי (סובטרופי-מדברי)', '2 עונות']
+    }
+};
+
+const statKeys = ['s-precip','s-rainy','s-hot','s-cold','s-range','s-type','s-seasons'];
+let climChart = null;
+
+// ===================== FUNCTIONS =====================
+function showCity(key, btn) {
+    document.querySelectorAll('.city-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const c = cities[key];
+    document.getElementById('city-desc-box').innerHTML = c.desc;
+    document.getElementById('cityCol').textContent = c.label.split(',')[0];
+    statKeys.forEach((id, i) => document.getElementById(id).textContent = c.s[i]);
+    buildChart(key);
+}
+
+function buildChart(key) {
+    const c = cities[key];
+    if (climChart) climChart.destroy();
+    const ctx = document.getElementById('climChart').getContext('2d');
+    climChart = new Chart(ctx, {
+        data: {
+            labels: months,
+            datasets: [
+                {
+                    type: 'bar',
+                    label: 'משקעים (מ"מ)',
+                    data: c.pr,
+                    backgroundColor: 'rgba(79,172,254,.6)',
+                    borderColor: 'rgba(79,172,254,1)',
+                    borderWidth: 1,
+                    yAxisID: 'yp'
+                },
+                {
+                    type: 'line',
+                    label: 'טמפרטורה (°C)',
+                    data: c.tmp,
+                    borderColor: '#e63946',
+                    backgroundColor: 'rgba(230,57,70,.1)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#e63946',
+                    pointRadius: 5,
+                    tension: .4,
+                    yAxisID: 'yt'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { labels: { color: '#e0e0e0' } },
+                title:  { display: true, text: c.label, color: '#f4a261', font: { size: 13 } }
+            },
+            scales: {
+                yp: {
+                    type: 'linear',
+                    position: 'right',
+                    title: { display: true, text: 'משקעים (מ"מ)', color: '#4facfe' },
+                    ticks: { color: '#4facfe' },
+                    grid:  { color: 'rgba(255,255,255,.05)' }
+                },
+                yt: {
+                    type: 'linear',
+                    position: 'left',
+                    title: { display: true, text: 'טמפרטורה (°C)', color: '#e63946' },
+                    ticks: { color: '#e63946' },
+                    grid:  { color: 'rgba(255,255,255,.05)' }
+                },
+                x: {
+                    ticks: { color: '#e0e0e0' },
+                    grid:  { color: 'rgba(255,255,255,.05)' }
+                }
+            }
+        }
+    });
+}
+
+// ===================== INIT =====================
+showCity('london', document.querySelector('.city-btn.active'));
+</script>
+
+</body>
+</html>
